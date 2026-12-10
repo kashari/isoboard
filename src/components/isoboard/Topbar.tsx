@@ -12,6 +12,8 @@ import {
   Maximize,
   Minimize,
   Eraser,
+  Box,
+  PenTool,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useDiagram } from "@/store/diagram";
@@ -45,7 +47,9 @@ function useFullscreen() {
 }
 export function Topbar({ onProjects, onExport }: { onProjects: () => void; onExport: () => void }) {
   const full = useFullscreen();
-  const { diagram, past, future, undo, redo, saved, commit, mode, setMode } = useDiagram();
+  const { diagram, past, future, undo, redo, saved, commit, mode, setMode, workspace } =
+    useDiagram();
+  const sketching = workspace === "excalidraw";
   const [menu, setMenu] = useState(false);
   return (
     <header className="topbar">
@@ -67,46 +71,71 @@ export function Topbar({ onProjects, onExport }: { onProjects: () => void; onExp
           {saved ? "Saved" : "Saving…"}
         </span>
       </div>
-      <div className="mode-switch" role="group" aria-label="Mode">
+      <div className="workspace-switch" role="group" aria-label="Workspace">
         {(
           [
-            ["architecture", "Architecture"],
-            ["flow", "Flow"],
-            ["state", "State machine"],
+            ["isoboard", "Isoboard", Box, "Isometric board"],
+            ["excalidraw", "Excalidraw", PenTool, "Free-hand Excalidraw sheet"],
           ] as const
-        ).map(([value, label]) => (
-          <Button
+        ).map(([value, label, Icon, title]) => (
+          <button
             key={value}
-            variant="ghost"
-            aria-pressed={mode === value}
-            onClick={() => setMode(value)}
+            type="button"
+            title={title}
+            aria-pressed={workspace === value}
+            onClick={() => useDiagram.getState().setWorkspace(value)}
           >
-            {label}
-          </Button>
+            <Icon />
+            <span>{label}</span>
+          </button>
         ))}
       </div>
+      {!sketching && (
+        <div className="mode-switch" role="group" aria-label="Mode">
+          {(
+            [
+              ["architecture", "Architecture"],
+              ["flow", "Flow"],
+              ["state", "State machine"],
+            ] as const
+          ).map(([value, label]) => (
+            <Button
+              key={value}
+              variant="ghost"
+              aria-pressed={mode === value}
+              onClick={() => setMode(value)}
+            >
+              {label}
+            </Button>
+          ))}
+        </div>
+      )}
       <div className="topbar-actions">
         <div className="history-buttons">
-          <Button
-            variant="ghost"
-            size="icon"
-            title="Undo (Ctrl Z)"
-            aria-label="Undo"
-            disabled={!past.length}
-            onClick={undo}
-          >
-            <Undo2 />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            title="Redo (Ctrl Shift Z)"
-            aria-label="Redo"
-            disabled={!future.length}
-            onClick={redo}
-          >
-            <Redo2 />
-          </Button>
+          {!sketching && (
+            <>
+              <Button
+                variant="ghost"
+                size="icon"
+                title="Undo (Ctrl Z)"
+                aria-label="Undo"
+                disabled={!past.length}
+                onClick={undo}
+              >
+                <Undo2 />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                title="Redo (Ctrl Shift Z)"
+                aria-label="Redo"
+                disabled={!future.length}
+                onClick={redo}
+              >
+                <Redo2 />
+              </Button>
+            </>
+          )}
           <Button
             variant="ghost"
             size="icon"
@@ -164,14 +193,16 @@ export function Topbar({ onProjects, onExport }: { onProjects: () => void; onExp
           <ImageDown />
           Export
         </Button>
-        <Button
-          className="present-button"
-          title="Present (P)"
-          onClick={() => useDiagram.getState().present()}
-        >
-          <Presentation />
-          Present
-        </Button>
+        {!sketching && (
+          <Button
+            className="present-button"
+            title="Present (P)"
+            onClick={() => useDiagram.getState().present()}
+          >
+            <Presentation />
+            Present
+          </Button>
+        )}
       </div>
     </header>
   );

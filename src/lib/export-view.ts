@@ -161,14 +161,20 @@ export interface Snapshot {
 export interface SnapshotOptions {
   /** "view": exactly what is on screen; "diagram": everything, at 100% zoom. */
   area?: "view" | "diagram";
-  /** Paper background and grid; off gives a transparent image. */
-  background?: boolean;
+  /** Background: true = the canvas colour, a CSS colour, or false for a transparent image. */
+  background?: boolean | string;
+  /** Keep the isometric grid lines (only drawn with a background). */
+  grid?: boolean;
+  /** A heading above the diagram: its name and a short line under it. */
+  title?: { text: string; subtitle?: string } | null;
 }
 
 /** Diagram parts that define the "whole diagram" area. */
 const CONTENT =
   ".diagram-zone, .diagram-node, .edge-line, .edge-head, .edge-tag, .diagram-note, .note-link";
-const PAD = 40;
+const PAD = 56;
+/** Height of the title header, in output px. */
+const TITLE_H = 84;
 
 /** Region of the canvas (CSS px, relative to the canvas) and output px per canvas px. */
 export function exportRegion(canvas: SVGSVGElement, area: "view" | "diagram" = "view") {
@@ -190,9 +196,15 @@ export function exportRegion(canvas: SVGSVGElement, area: "view" | "diagram" = "
 /** Serialises the live canvas into a standalone SVG that looks exactly like the screen. */
 export async function snapshotCanvas(
   canvas: SVGSVGElement,
-  { area = "view", background = true }: SnapshotOptions = {},
+  { area = "view", background = true, grid = true, title = null }: SnapshotOptions = {},
 ): Promise<Snapshot> {
-  const region = exportRegion(canvas, area);
+  const region = { ...exportRegion(canvas, area) };
+  // Room for the heading above the diagram (canvas px; the header itself is in output px).
+  const k = 1 / region.unit;
+  if (title) {
+    region.y -= TITLE_H * k;
+    region.h += TITLE_H * k;
+  }
   const width = Math.round(region.w * region.unit),
     height = Math.round(region.h * region.unit);
   const clone = canvas.cloneNode(true) as SVGSVGElement;
@@ -205,7 +217,7 @@ export async function snapshotCanvas(
     // Classes are gone once baked, so decide what to drop first.
     if (getComputedStyle(el).display === "none" || el.matches(UI_ONLY))
       copy.setAttribute("data-drop", "");
-    else if (!background && el.matches(".iso-grid")) copy.setAttribute("data-drop", "");
+    else if ((!background || !grid) && el.matches(".iso-grid")) copy.setAttribute("data-drop", "");
     else bakeStyle(el, copy);
   });
   clone.querySelectorAll("[data-drop]").forEach((el) => el.remove());
@@ -216,7 +228,28 @@ export async function snapshotCanvas(
   clone.setAttribute("viewBox", `${region.x} ${region.y} ${region.w} ${region.h}`);
   for (const attr of ["aria-label", "role", "fill", "stroke"]) clone.removeAttribute(attr);
 
-  const paper = backgroundOf(canvas);
+  const paper =
+    typeof background === "string" ? (toRgb(background)?.[0] ?? background) : backgroundOf(canvas);
+  if (title) {
+    const ink = toRgb(getComputedStyle(canvas).color)?.[0] ?? "rgb(30, 34, 48)";
+    const head = document.createElementNS(SVG_NS, "g");
+    head.setAttribute("transform", `translate(${region.x + 40 * k} ${region.y}) scale(${k})`);
+    head.setAttribute("font-family", getComputedStyle(canvas).fontFamily);
+    const line = (y: number, text: string, size: number, weight: number, opacity: number) => {
+      const t = document.createElementNS(SVG_NS, "text");
+      t.setAttribute("y", String(y));
+      t.setAttribute("font-size", String(size));
+      t.setAttribute("font-weight", String(weight));
+      t.setAttribute("fill", ink);
+      t.setAttribute("letter-spacing", "-0.02em");
+      if (opacity < 1) t.setAttribute("fill-opacity", String(opacity));
+      t.textContent = text;
+      head.append(t);
+    };
+    line(50, title.text, 26, 700, 1);
+    if (title.subtitle) line(74, title.subtitle, 14, 500, 0.55);
+    clone.append(head);
+  }
   if (background) {
     const bg = document.createElementNS(SVG_NS, "rect");
     bg.setAttribute("x", String(region.x));

@@ -150,8 +150,20 @@ export interface Diagram {
   viewport: Viewport;
   /** Show sequential step numbers (1, 2, 3…) on connectors, in `edges` order. */
   steps?: boolean | undefined;
-  /** How connectors are drawn: by hand (the default) or as clean, smooth lines. */
+  /** How connectors are drawn: clean, smooth lines (the default) or by hand. */
   lines?: LineStyle | undefined;
   /** Notes on the board (see lib/notes). */
   notes?: Note[] | undefined;
+  /** The project's free-hand Excalidraw sheet (see components/isoboard/SketchBoard). */
+  sketch?: SketchScene | undefined;
 }
+/** Which surface the editor shows: the isometric board or the Excalidraw sheet. */
+export type Workspace = "isoboard" | "excalidraw";
+/** An Excalidraw scene as stored with a project. Elements and files are Excalidraw's own JSON. */
+export interface SketchScene {
+  elements: unknown[];
+  files?: Record<string, unknown> | undefined;
+  background?: string | undefined;
+}
+/** Connectors are clean unless a diagram asks for hand-drawn ones. */
+export const lineStyle = (d: Pick<Diagram, "lines">): LineStyle => d.lines ?? "clean";

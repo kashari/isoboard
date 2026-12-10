@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { useDiagram } from "@/store/diagram";
 import { registry, colors, previewBox } from "@/nodes/registry";
 import { NodeSolid, NodeIcon } from "@/nodes/NodeSolid";
-import { EDGE_KINDS, type EdgeStyle, type EdgeKind } from "@/types/diagram";
+import { EDGE_KINDS, lineStyle, type EdgeStyle, type EdgeKind } from "@/types/diagram";
 import { readRoute, autoRoutes, sameRoute } from "@/lib/routing";
 import { NOTE_COLORS, noteRect, pinPoint, placeNote } from "@/lib/notes";
 /** Items whose sticker can label a connector: one entry per distinct icon, A–Z. */
@@ -279,15 +279,15 @@ export function Inspector() {
                 <div className="step-row" role="group" aria-label="Line style">
                   {(
                     [
-                      ["sketch", "Hand-drawn"],
                       ["clean", "Clean"],
+                      ["sketch", "Hand-drawn"],
                     ] as const
                   ).map(([value, label]) => (
                     <Button
                       key={value}
-                      variant={(diagram.lines ?? "sketch") === value ? "default" : "outline"}
+                      variant={lineStyle(diagram) === value ? "default" : "outline"}
                       size="sm"
-                      aria-pressed={(diagram.lines ?? "sketch") === value}
+                      aria-pressed={lineStyle(diagram) === value}
                       onClick={() => useDiagram.getState().setLines(value)}
                     >
                       {label}

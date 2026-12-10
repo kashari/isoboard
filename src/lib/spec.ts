@@ -56,7 +56,7 @@ export interface SpecEdge {
 export interface Spec {
   name?: string;
   steps?: boolean;
-  /** "sketch" (hand-drawn, the default) or "clean". */
+  /** "clean" (smooth lines, the default) or "sketch" (hand-drawn). */
   lines?: string;
   direction?: "x" | "y";
   wrap?: number;
@@ -339,7 +339,7 @@ export function buildSpec(input: unknown): Built {
     // {0, 0} makes the editor fit the diagram to the screen when it opens.
     viewport: { x: 0, y: 0, zoom: 1 },
     ...(spec.steps ? { steps: true } : {}),
-    ...(spec.lines === "clean" ? { lines: "clean" as const } : {}),
+    ...(spec.lines === "sketch" ? { lines: "sketch" as const } : {}),
     ...(notes.length ? { notes } : {}),
   };
   warnings.push(...validate(diagram).map((i) => i.message));

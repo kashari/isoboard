@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { useDiagram, newId } from "@/store/diagram";
 import { registry } from "@/nodes/registry";
 import { GlyphAt } from "@/nodes/KidIcon";
+import { SOFT_SHADOW } from "@/nodes/NodeSolid";
 import { project, unproject, depthSort } from "@/lib/isometric";
 import {
   layoutEdges,
@@ -43,7 +44,7 @@ import { openDiagram } from "./file-actions";
 import { nearestPort, type Port } from "@/lib/ports";
 import { branchTone } from "@/lib/logic";
 import { PAN_GESTURE_MS, wheelPans, wheelPixels } from "@/lib/wheel";
-import type { Diagram, Node, NodeType } from "@/types/diagram";
+import { lineStyle, type Diagram, type Node, type NodeType } from "@/types/diagram";
 
 /** Every note's corners, so fitting the view keeps them in frame. */
 const noteCorners = (d: Diagram) =>
@@ -73,9 +74,8 @@ const gridWidth = (zoom: number) => String(1 / zoom);
 const transformAttr = (v: { x: number; y: number; zoom: number }) =>
   `translate(${v.x} ${v.y}) scale(${v.zoom})`;
 const DASH: Record<string, string | undefined> = { dashed: "9 7", dotted: "0.1 7.5" };
-// A chunky storybook arrowhead pointing along +x, tip at the origin.
-// Clean: a chunky solid head pointing along +x, tip at the origin.
-const SOLID_HEAD = "M 1.5 0 L -12 -7.5 Q -8.5 0 -12 7.5 Z";
+// Clean: a slim solid head with a swept-back base, pointing along +x, tip at the origin.
+const SOLID_HEAD = "M 1 0 L -10.5 -5.6 Q -7.6 0 -10.5 5.6 Z";
 // Hand-drawn and open, like a quick pen stroke: two passes that don't quite agree.
 const HEAD_PATHS = [
   "M -14 -8 Q -6.5 -3.6 0 0 Q -6.8 3.4 -14.2 7.6",
@@ -603,7 +603,7 @@ export function Canvas() {
     : diagram.edges;
   const layouts = layoutEdges(nodes, draftEdges, {
     steps: !!diagram.steps || presenting,
-    lines: diagram.lines ?? "sketch",
+    lines: lineStyle(diagram),
     override: segDrag && { id: segDrag.id, route: segDrag.route },
   }).filter((l) => !presenting || shown.has(l.edge.id));
   const edgeState = (id: string) =>
@@ -711,7 +711,7 @@ export function Canvas() {
 
   const zones = depthSort(nodes).filter((n) => n.type === "zone");
   const blocks = depthSort(nodes).filter((n) => n.type !== "zone");
-  const sketchy = (diagram.lines ?? "sketch") === "sketch";
+  const sketchy = lineStyle(diagram) === "sketch";
   const selectedLayout = layouts.find((l) => l.edge.id === selectedEdge);
   const showTag = (l: EdgeLayout) => !presenting || full || onStage.has(l.edge.id);
   const connectFrom = connecting ? nodes.find((n) => n.id === connecting) : undefined;
@@ -856,6 +856,11 @@ export function Canvas() {
           });
         }}
       >
+        <defs>
+          <filter id={SOFT_SHADOW} x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="4.5" />
+          </filter>
+        </defs>
         <g ref={sceneRef} transform={transformAttr(viewport.current)}>
           {grid && (
             <path

@@ -362,7 +362,7 @@ export const ICON_W = 16;
 /** How far the line stops short of the arrowhead's tip (px). A hand-drawn head is two open
  * strokes, so the line runs right into them; a clean head is solid, so the line stops under
  * its base (its round cap never pokes through). */
-export const HEAD = { sketch: 3, clean: 11 };
+export const HEAD = { sketch: 3, clean: 8.5 };
 
 export interface Arrow {
   x: number;
@@ -461,7 +461,7 @@ export function layoutEdges(
       start = tips[0]!;
     const head = arrowAt(tip, tips.at(-2)!);
     const tail = bidirectional ? arrowAt(start, tips[1]!) : null;
-    const gap = HEAD[opts.lines ?? "sketch"];
+    const gap = HEAD[opts.lines ?? "clean"];
     const points = trimRoute(tips, bidirectional ? gap : 0, gap);
     // (A straight route whose ends sit on different lines jogs: one grip spans it all.)
     const jog = screen.length !== it.segs.length + 1;
@@ -498,7 +498,7 @@ export function layoutEdges(
       ends,
       path: roundedPath(points),
       sketch:
-        opts.lines === "clean"
+        (opts.lines ?? "clean") === "clean"
           ? null
           : [sketchPath(points, `${edge.id}:1`, 0.8), sketchPath(points, `${edge.id}:2`, 1.6)],
       head,

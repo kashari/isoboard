@@ -122,7 +122,9 @@ describe("connector ends", () => {
   });
 
   it("draws connectors by hand: two passes that wobble the same way every time", () => {
-    const [l] = layoutEdges([block("a", 0), block("b", 6, 4)], [edge("e", "a", "b")]);
+    const [l] = layoutEdges([block("a", 0), block("b", 6, 4)], [edge("e", "a", "b")], {
+      lines: "sketch",
+    });
     const [one, two] = l!.sketch!;
     expect(one).not.toEqual(two);
     expect(one).not.toEqual(l!.path);
@@ -137,12 +139,12 @@ describe("connector ends", () => {
 
   it("clean lines skip the pencil passes and stop under a solid arrowhead", () => {
     const nodes = [block("a", 0), block("b", 6, 4)];
-    const [sketch] = layoutEdges(nodes, [edge("e", "a", "b")]);
-    const [clean] = layoutEdges(nodes, [edge("e", "a", "b")], { lines: "clean" });
+    const [sketch] = layoutEdges(nodes, [edge("e", "a", "b")], { lines: "sketch" });
+    const [clean] = layoutEdges(nodes, [edge("e", "a", "b")]);
     expect(clean!.sketch).toBeNull();
     const gap = (l: typeof clean) =>
       Math.hypot(l!.head.x - l!.points.at(-1)!.x, l!.head.y - l!.points.at(-1)!.y);
-    expect(gap(clean)).toBeGreaterThan(gap(sketch) + 5);
+    expect(gap(clean)).toBeGreaterThan(gap(sketch) + 4);
 
     act(() =>
       useDiagram.setState({
@@ -159,13 +161,14 @@ describe("connector ends", () => {
         future: [],
       }),
     );
+    // Clean is the default: one stroke and a solid head.
     const { container } = render(<Canvas />);
-    expect(container.querySelectorAll(".edge-line").length).toBe(2);
-    fireEvent.click(container.querySelector('[aria-label="Hand-drawn connectors"]')!);
-    expect(useDiagram.getState().diagram.lines).toBe("clean");
     expect(container.querySelectorAll(".edge-line").length).toBe(1);
     expect(container.querySelector(".edge-head-solid")).toBeTruthy();
-    expect(importValue(useDiagram.getState().diagram).lines).toBe("clean");
+    fireEvent.click(container.querySelector('[aria-label="Hand-drawn connectors"]')!);
+    expect(useDiagram.getState().diagram.lines).toBe("sketch");
+    expect(container.querySelectorAll(".edge-line").length).toBe(2);
+    expect(importValue(useDiagram.getState().diagram).lines).toBe("sketch");
     act(() => useDiagram.getState().undo());
     expect(useDiagram.getState().diagram.lines).toBeUndefined();
   });

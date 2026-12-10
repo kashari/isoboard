@@ -3,6 +3,12 @@
 An isometric sketchbook for systems and ideas. Drag colourful blocks onto a grid, connect them,
 and export a crisp picture. Everything is SVG, with no WebGL, and your work is saved in your browser.
 
+Every project also has an **Excalidraw** sheet for free-hand sketching: switch between
+**Isoboard** and **Excalidraw** in the top bar. The sheet comes with an extra shape library
+(servers, databases, queues, gateways, clouds, buckets, pods, firewalls, flowchart and UML
+symbols, isometric solids), and **Insert isometric board** from its menu drops your diagram
+onto the sheet as a sharp picture. The sheet is saved with the project and its `.isoboard` file.
+
 ## What you can draw
 
 - **People**: user, man, woman, boy, girl, kid, elder, developer and a group, each with their
@@ -46,7 +52,7 @@ and export a crisp picture. Everything is SVG, with no WebGL, and your work is s
 | Add a note                     | `N` or the note button (tied to the selected block), or double-click empty board                         |
 | Edit · move · resize a note    | Double-click it · drag it · drag any corner or edge; Ctrl Enter saves                                    |
 | Point a note anywhere          | Drag the dot at the end of its line (or its round handle) onto any spot on a block or the board          |
-| Hand-drawn / clean lines       | Pen button in the canvas toolbar, or **Lines** in a connector's inspector                                |
+| Clean / hand-drawn lines       | Pen button in the canvas toolbar, or **Lines** in a connector's inspector (clean by default)             |
 | Step numbers on / off          | Numbered-list button in the canvas toolbar (reorder in the inspector)                                    |
 | Re-route a connector           | Drag any part of it sideways (grips show when selected); double-click to reset                           |
 | Attach a connector anywhere    | Select it, drag the dot at either end onto any spot on a block (or another block); double-click frees it |
@@ -95,7 +101,7 @@ later saves go straight back to the same file; elsewhere the file is downloaded.
 **Save as…** (Ctrl/⌘ Shift S) picks a new file, and **Open…** (Ctrl/⌘ O) or dropping a
 `.isoboard` / `.json` file on the canvas opens it.
 
-**Export** (Ctrl/⌘ E) renders exactly what you see, in these formats:
+**Export** (Ctrl/⌘ E) renders the board as it looks on screen, in these formats:
 
 | Format          | Notes                                             |
 | --------------- | ------------------------------------------------- |
@@ -106,8 +112,11 @@ later saves go straight back to the same file; elsewhere the file is downloaded.
 | PDF             | One page, sized to the diagram                    |
 | ISOBOARD / JSON | Editable diagram data                             |
 
-Choose **Current view** or **Whole diagram** (everything, at 100% zoom), and **Copy** puts a
-PNG on the clipboard.
+Choose **Whole diagram** (everything, at 100% zoom, the default) or **Current view**; a
+**Canvas**, **White** or **Transparent** background; whether to keep the isometric grid (off by
+default, for the cleanest picture); and an optional **Title header** with the diagram's name and
+a summary line. **Copy** puts a PNG on the clipboard. On the Excalidraw sheet, Export renders
+the sheet instead (PNG, JPG, WebP, SVG or PDF), with Excalidraw's own renderer.
 
 Projects are autosaved to this browser's local storage. Open **My projects** to create,
 rename, duplicate or delete them.

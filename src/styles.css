@@ -31,7 +31,7 @@
  */
 
 @theme inline {
-  --font-sans: "JetBrains Mono", monospace;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", monospace;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -122,61 +122,66 @@
   }
 }
 
-/* Isoboard: paper, graphite and colored pencils. */
+/* Isoboard "studio": a cool, quiet canvas, crisp white panels, an indigo accent, and solid,
+   softly lit blocks. */
 :root {
   color-scheme: light;
-  --radius: 0.875rem;
-  --background: oklch(0.947 0.018 81);
-  --foreground: oklch(0.268 0.012 55);
-  --card: oklch(0.974 0.012 84);
+  --radius: 0.75rem;
+  --background: oklch(0.977 0.004 265);
+  --foreground: oklch(0.24 0.022 265);
+  --card: oklch(1 0 0);
   --card-foreground: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
-  --primary: oklch(0.899 0.059 128);
-  --primary-foreground: var(--foreground);
-  --secondary: oklch(0.91 0.023 80);
+  --primary: oklch(0.53 0.2 268);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.962 0.006 265);
   --secondary-foreground: var(--foreground);
-  --muted: oklch(0.925 0.02 80);
-  --muted-foreground: oklch(0.52 0.024 65);
-  --accent: oklch(0.914 0.041 127);
-  --accent-foreground: var(--foreground);
-  --border: var(--foreground);
-  --input: oklch(0.76 0.022 73);
-  --ring: var(--foreground);
-  --grid: oklch(0.893 0.025 79);
-  --line-soft: oklch(0.832 0.023 78);
-  --amber: oklch(0.879 0.114 86);
-  --blue: oklch(0.811 0.061 257);
-  --lavender: oklch(0.872 0.049 299);
-  --mint: oklch(0.899 0.059 128);
-  --peach: oklch(0.828 0.091 58);
-  --stone: oklch(0.915 0.018 81);
-  /* Node palette — inspired by Beauty and the Beast: ballgown gold, Belle's village blue,
-     the Beast's royal coat, the enchanted rose, the forest and castle parchment. */
-  /* --node-ink: outlines & line work; --node-paper: stickers and paper details;
-     --node-shade: side shading and shadows; --node-face-ink: the user's face. */
-  --node-ink: oklch(0 0 0);
-  --node-paper: oklch(0.97 0.012 85);
-  --node-shade: oklch(0 0 0);
-  --node-face-ink: oklch(0.2 0.01 60);
-  --node-shadow-opacity: 0.1;
-  --node-amber: oklch(0.84 0.135 84);
-  --node-blue: oklch(0.76 0.085 245);
-  --node-lavender: oklch(0.64 0.115 272);
-  --node-mint: oklch(0.7 0.095 152);
-  --node-peach: oklch(0.66 0.17 22);
-  --node-stone: oklch(0.91 0.035 85);
-  --shadow-hard: 0 3px 0 var(--foreground);
-  --shadow-panel: 0 4px 0 color-mix(in oklch, var(--foreground) 8%, transparent);
+  --muted: oklch(0.962 0.006 265);
+  --muted-foreground: oklch(0.54 0.022 265);
+  --accent: oklch(0.955 0.022 270);
+  --accent-foreground: oklch(0.45 0.18 268);
+  --border: oklch(0.91 0.008 265);
+  --input: oklch(0.885 0.01 265);
+  --ring: oklch(0.53 0.2 268);
+  --grid: oklch(0.928 0.007 265);
+  --line-soft: oklch(0.885 0.01 265);
+  /* UI tints (chips, highlights); the blocks use the --node-* palette below. */
+  --amber: oklch(0.93 0.07 85);
+  --blue: oklch(0.92 0.045 250);
+  --lavender: oklch(0.92 0.045 290);
+  --mint: oklch(0.93 0.06 165);
+  --peach: oklch(0.91 0.06 35);
+  --stone: oklch(0.95 0.006 265);
+  /* Blocks: --node-ink is the outline (each block tints it from its own colour), --node-paper
+     the white of icon badges, --node-shade the cool tone the sides darken towards. */
+  --node-ink: oklch(0.27 0.03 265);
+  --node-paper: oklch(1 0 0);
+  --node-shade: oklch(0.3 0.07 270);
+  --node-face-ink: oklch(0.22 0.02 265);
+  --node-shadow-opacity: 0.16;
+  --node-amber: oklch(0.84 0.135 78);
+  --node-blue: oklch(0.73 0.12 245);
+  --node-lavender: oklch(0.69 0.13 288);
+  --node-mint: oklch(0.77 0.125 163);
+  --node-peach: oklch(0.72 0.145 28);
+  --node-stone: oklch(0.92 0.01 265);
+  /* Connectors */
+  --edge-ink: oklch(0.42 0.035 265);
+  --shadow-hard: 0 1px 2px oklch(0.2 0.03 265 / 0.08);
+  --shadow-panel: 0 1px 2px oklch(0.2 0.03 265 / 0.05), 0 10px 28px -8px oklch(0.2 0.03 265 / 0.16);
+  --shadow-pop: 0 2px 6px oklch(0.2 0.03 265 / 0.06), 0 24px 48px -12px oklch(0.2 0.03 265 / 0.24);
 }
 * {
   scrollbar-width: thin;
   scrollbar-color: var(--line-soft) transparent;
 }
 body {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "cv11", "ss01";
   letter-spacing: 0;
 }
 button,
@@ -208,12 +213,12 @@ select:focus {
   box-shadow: 0 0 0 2px color-mix(in oklch, var(--mint) 65%, transparent);
 }
 .panel {
-  border: 1.5px solid var(--foreground);
+  border: 1px solid var(--border);
   border-radius: 14px;
   background: var(--card);
 }
 .sketch-button {
-  border: 1.5px solid var(--foreground);
+  border: 1px solid var(--border);
   border-radius: 7px;
   box-shadow: var(--shadow-hard);
   transition:
@@ -239,7 +244,7 @@ select:focus {
 }
 .topbar {
   height: var(--topbar-h);
-  border-bottom: 1.5px solid var(--foreground);
+  border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
   padding: 0 24px;
@@ -307,7 +312,7 @@ select:focus {
   width: 6px;
   height: 6px;
   background: var(--mint);
-  border: 1px solid var(--foreground);
+  border: 1px solid var(--border);
   border-radius: 100%;
   display: inline-block;
   flex-shrink: 0;
@@ -412,10 +417,10 @@ kbd {
   background: var(--card);
 }
 .palette-panel {
-  border-right: 1.5px solid var(--foreground);
+  border-right: 1px solid var(--border);
 }
 .inspector-panel {
-  border-left: 1.5px solid var(--foreground);
+  border-left: 1px solid var(--border);
 }
 .panel-heading {
   height: 56px;
@@ -602,7 +607,7 @@ kbd {
 .tool-active {
   background: var(--mint) !important;
   color: var(--primary-foreground) !important;
-  border: 1px solid var(--foreground);
+  border: 1px solid var(--border);
   border-radius: 5px;
 }
 .toolbar-divider {
@@ -1117,7 +1122,7 @@ kbd {
 }
 .inline-rename {
   width: 100%;
-  border: 1px solid var(--foreground);
+  border: 1px solid var(--border);
   background: var(--card);
   padding: 5px;
   border-radius: 4px;
@@ -1193,7 +1198,7 @@ kbd {
   background: var(--node-fill);
   color: var(--primary-foreground);
   font-size: 7px;
-  border: 1px solid var(--foreground);
+  border: 1px solid var(--border);
   border-radius: 4px;
   padding: 3px 5px;
   font-weight: 500;
@@ -1294,7 +1299,7 @@ kbd {
   width: 26px;
   height: 26px;
   padding: 0;
-  border: 1px solid var(--foreground);
+  border: 1px solid var(--border);
   border-radius: 100%;
   background: var(--node-fill);
   color: var(--primary-foreground);
@@ -1303,7 +1308,7 @@ kbd {
   background: var(--node-fill);
 }
 .swatch-selected {
-  outline: 1px solid var(--foreground);
+  outline: 1px solid var(--border);
   outline-offset: 3px;
 }
 .icon-select {
@@ -1428,7 +1433,7 @@ kbd {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1.5px solid var(--foreground);
+  border-bottom: 1px solid var(--border);
   background: var(--card);
 }
 .projects-body {
@@ -1858,7 +1863,7 @@ kbd {
   display: flex;
   gap: 2px;
   padding: 3px;
-  border: 1.5px solid var(--foreground);
+  border: 1px solid var(--border);
   border-radius: 10px;
   background: var(--card);
 }
@@ -1965,7 +1970,7 @@ kbd {
   gap: 8px;
   background: var(--foreground);
   color: var(--background);
-  border: 1.5px solid var(--foreground);
+  border: 1px solid var(--border);
   box-shadow: 0 3px 0 color-mix(in oklch, var(--foreground) 35%, transparent);
 }
 .present-button:hover {
@@ -2187,7 +2192,7 @@ kbd {
   max-width: min(820px, calc(100% - 32px));
   padding: 14px 22px 14px 14px;
   background: var(--card);
-  border: 2px solid var(--foreground);
+  border: 1px solid var(--border);
   border-radius: 18px;
   box-shadow: 0 5px 0 var(--foreground);
   pointer-events: none;
@@ -2234,7 +2239,7 @@ kbd {
 }
 .pres-label {
   padding: 2px 9px;
-  border: 1.5px solid var(--foreground);
+  border: 1px solid var(--border);
   border-radius: 999px;
   background: color-mix(in oklch, var(--node-amber) 35%, var(--card));
   color: var(--foreground);
@@ -2251,7 +2256,7 @@ kbd {
   gap: 3px;
   padding: 4px;
   background: var(--card);
-  border: 1.5px solid var(--foreground);
+  border: 1px solid var(--border);
   border-radius: 12px;
   box-shadow: var(--shadow-panel);
   cursor: default;
@@ -2906,7 +2911,7 @@ kbd {
 .pres-end {
   align-self: center;
   padding: 1px 8px;
-  border: 1.5px solid var(--foreground);
+  border: 1px solid var(--border);
   border-radius: 6px;
   font-size: 10.5px;
   font-weight: 800;
@@ -2943,4 +2948,779 @@ kbd {
 .edge-head-selected .edge-head-solid {
   stroke: var(--node-mint);
   stroke-width: 2.4;
+}
+
+/* ── Workspaces: the isometric board and the Excalidraw sheet ───────────────── */
+.editor-layout.workspace-hidden {
+  /* Kept mounted (and sized) under the sheet so "Insert isometric board" can snapshot it. */
+  visibility: hidden;
+  pointer-events: none;
+  position: absolute;
+  inset: var(--topbar-h) 0 0 0;
+  height: auto;
+}
+.sketch-board {
+  position: absolute;
+  inset: var(--topbar-h) 0 0 0;
+  z-index: 5;
+  background: #fff;
+}
+.sketch-loading {
+  display: grid;
+  place-items: center;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+.sketch-board .excalidraw {
+  --color-primary: oklch(0.55 0.2 268);
+  --ui-font: var(--font-sans);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════════════════
+   Studio: the polished look. Later rules here refine the base styles above.
+   ═══════════════════════════════════════════════════════════════════════════════════════════ */
+::selection {
+  background: color-mix(in oklch, var(--primary) 22%, transparent);
+}
+button,
+a,
+input,
+select,
+textarea {
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease,
+    opacity 0.15s ease;
+}
+:focus-visible {
+  outline: 2px solid color-mix(in oklch, var(--primary) 55%, transparent);
+  outline-offset: 2px;
+}
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--primary) 16%, transparent);
+}
+.panel {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+}
+.sketch-button {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow-hard);
+}
+.sketch-button:active {
+  transform: translateY(0.5px);
+  box-shadow: none;
+}
+kbd {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  border-color: var(--border);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--background);
+  padding: 0 5px;
+}
+.eyebrow,
+.group-label,
+.section-title,
+.field-label {
+  letter-spacing: 0.06em;
+}
+
+/* Top bar */
+.isoboard-app {
+  --topbar-h: 56px;
+}
+.topbar {
+  gap: 18px;
+  padding: 0 14px 0 16px;
+  background: color-mix(in oklch, var(--card) 88%, transparent);
+  backdrop-filter: saturate(1.6) blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.brand {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  gap: 9px;
+}
+.brand .brand-mark {
+  width: 26px;
+  height: 26px;
+}
+.brand-period {
+  color: var(--primary);
+}
+.topbar-rule {
+  height: 22px;
+  background: var(--border);
+}
+.project-name-row input {
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  border-radius: 6px;
+  padding: 3px 6px;
+  margin-left: -6px;
+}
+.project-name-row input:hover {
+  background: var(--secondary);
+}
+.project-name-row input:focus {
+  background: var(--card);
+}
+.project-name-row svg {
+  color: var(--muted-foreground);
+}
+.project-save {
+  font-size: 11px;
+  margin-top: 1px;
+}
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border: 0;
+  background: oklch(0.72 0.17 155);
+  box-shadow: 0 0 0 3px color-mix(in oklch, oklch(0.72 0.17 155) 20%, transparent);
+}
+.status-dot.paused {
+  background: oklch(0.8 0.15 80);
+  box-shadow: 0 0 0 3px color-mix(in oklch, oklch(0.8 0.15 80) 25%, transparent);
+}
+.workspace-switch,
+.mode-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--secondary);
+  flex-shrink: 0;
+}
+.workspace-switch button,
+.mode-switch button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--muted-foreground);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.workspace-switch button svg {
+  width: 15px;
+  height: 15px;
+}
+.workspace-switch button:hover,
+.mode-switch button:hover {
+  color: var(--foreground);
+  background: color-mix(in oklch, var(--card) 60%, transparent);
+}
+.workspace-switch button[aria-pressed="true"],
+.mode-switch button[aria-pressed="true"] {
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow:
+    0 1px 2px oklch(0.2 0.03 265 / 0.1),
+    0 0 0 1px oklch(0.2 0.03 265 / 0.04);
+}
+.workspace-switch button[aria-pressed="true"] svg {
+  color: var(--primary);
+}
+.topbar > .mode-switch {
+  margin: 0 auto;
+}
+.is-sketching .topbar-actions {
+  margin-left: auto;
+}
+.topbar-actions {
+  gap: 8px;
+}
+.history-buttons {
+  gap: 0;
+  padding-right: 6px;
+  margin-right: 2px;
+  border-right: 1px solid var(--border);
+}
+.history-buttons button {
+  width: 32px;
+  height: 32px;
+  color: var(--muted-foreground);
+}
+.history-buttons button:hover {
+  color: var(--foreground);
+}
+.export-button {
+  height: 34px;
+  font-size: 13px;
+  gap: 7px;
+  padding: 0 12px;
+  font-weight: 500;
+}
+.export-menu {
+  top: 42px;
+  width: 240px;
+  padding: 6px;
+  box-shadow: var(--shadow-pop);
+  animation: pop-in 0.14s ease-out;
+}
+.export-menu button {
+  font-size: 13px;
+  font-weight: 450;
+  height: 34px;
+  border-radius: 7px;
+}
+.present-button {
+  height: 34px;
+  font-size: 13px;
+  font-weight: 600;
+  gap: 7px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow:
+    0 1px 2px oklch(0.3 0.15 268 / 0.3),
+    inset 0 1px 0 oklch(1 0 0 / 0.18);
+}
+.present-button:hover {
+  background: color-mix(in oklch, var(--primary) 88%, black);
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+/* Side panels */
+.palette-panel {
+  border-right: 1px solid var(--border);
+}
+.inspector-panel {
+  border-left: 1px solid var(--border);
+}
+.panel-heading {
+  height: 52px;
+  padding: 12px 16px 6px;
+}
+.panel-heading h2 {
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.search-field {
+  margin: 0 14px 14px;
+  padding: 0 10px;
+  height: 36px;
+  border-radius: 9px;
+  border-color: var(--border);
+  background: var(--secondary);
+}
+.search-field:focus-within {
+  background: var(--card);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--primary) 14%, transparent);
+}
+.search-field input {
+  font-size: 13px;
+}
+.search-field input:focus {
+  box-shadow: none;
+}
+.group-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.palette-scroll {
+  padding: 0 12px 14px;
+}
+.palette-grid {
+  gap: 6px;
+}
+.palette-item {
+  height: 104px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease,
+    background-color 0.15s ease;
+}
+.palette-item:hover {
+  background: var(--card);
+  border-color: color-mix(in oklch, var(--primary) 45%, var(--border));
+  box-shadow: 0 6px 16px -8px oklch(0.3 0.1 268 / 0.35);
+  transform: translateY(-1px);
+}
+.palette-item > span {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--foreground);
+}
+.palette-item .palette-preview {
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.3, 1.2);
+}
+.palette-item:hover .palette-preview {
+  transform: translateY(-2px) scale(1.04);
+}
+
+/* Canvas chrome: floating toolbars */
+.canvas-area {
+  background:
+    radial-gradient(1200px 700px at 50% 35%, oklch(0.995 0.003 265) 0%, transparent 70%),
+    var(--background);
+}
+.canvas-toolbar {
+  top: 14px;
+  padding: 4px;
+  gap: 2px;
+  border-radius: 12px;
+  box-shadow: var(--shadow-panel);
+}
+.canvas-toolbar button,
+.zoom-controls button {
+  height: 34px;
+  width: 34px;
+  border-radius: 8px;
+  color: oklch(0.42 0.02 265);
+}
+.canvas-toolbar button:hover,
+.zoom-controls button:hover {
+  background: var(--secondary);
+  color: var(--foreground);
+}
+.canvas-toolbar button svg {
+  width: 17px;
+  height: 17px;
+}
+.tool-active,
+.tool-active:hover {
+  background: var(--accent) !important;
+  color: var(--accent-foreground) !important;
+  border: 0;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--primary) 22%, transparent);
+}
+.toolbar-divider {
+  height: 22px;
+  margin: 0 4px;
+  background: var(--border);
+}
+.zoom-controls {
+  right: 16px;
+  bottom: 16px;
+  border-radius: 12px;
+  padding: 4px;
+  box-shadow: var(--shadow-panel);
+}
+.zoom-controls > span:not(.toolbar-divider) {
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-foreground);
+}
+.palette-reopen {
+  height: 34px;
+  font-size: 12.5px;
+  border-radius: 10px;
+}
+.validation-panel {
+  border-radius: 12px;
+  font-size: 12.5px;
+}
+.validation-panel > button,
+.validation-list button {
+  font-size: 12.5px;
+}
+.validation-panel.validation-ok {
+  border-radius: 999px;
+  padding: 3px;
+}
+.validation-panel.validation-ok > button {
+  border-radius: 999px;
+  height: 28px;
+  color: var(--muted-foreground);
+}
+.validation-list svg {
+  color: oklch(0.65 0.17 45);
+}
+
+/* Inspector */
+.selection-card-title {
+  letter-spacing: -0.01em;
+}
+.type-badge {
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--accent-foreground);
+  border-color: transparent;
+  font-weight: 600;
+}
+.field-section textarea,
+.field-section input,
+.field-section select,
+.position-inputs input,
+.icon-select {
+  border-radius: 8px;
+}
+.color-swatch {
+  border: 2px solid var(--card);
+  box-shadow: 0 0 0 1px var(--border);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.color-swatch:hover {
+  transform: scale(1.08);
+}
+.swatch-selected {
+  outline: 0;
+  box-shadow:
+    0 0 0 2px var(--card),
+    0 0 0 4px var(--primary);
+}
+.step-pill {
+  border-radius: 999px;
+}
+
+/* Dialogs, toasts, overlays */
+.modal-shade {
+  background: oklch(0.2 0.03 265 / 0.28);
+  backdrop-filter: blur(3px);
+}
+.command-modal,
+.export-dialog {
+  box-shadow: var(--shadow-pop);
+  border-radius: 16px;
+  animation: pop-in 0.16s ease-out;
+}
+.notice {
+  border-radius: 999px;
+  box-shadow: var(--shadow-panel);
+  font-size: 13px;
+}
+.export-seg {
+  border-radius: 10px;
+  background: var(--secondary);
+}
+.export-seg button[aria-checked="true"] {
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 1px 2px oklch(0.2 0.03 265 / 0.12);
+}
+.projects-overlay {
+  background: var(--background);
+}
+.project-card {
+  border-radius: 14px;
+  transition:
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+.project-card:hover {
+  box-shadow: var(--shadow-panel);
+  transform: translateY(-2px);
+}
+
+/* ── Blocks ──────────────────────────────────────────────────────────────────────────────── */
+.solid {
+  /* Each block draws its outline in a deep tint of its own colour, never flat black. */
+  --node-ink: color-mix(in oklch, var(--node-fill, var(--node-stone)) 28%, oklch(0.25 0.045 268));
+  stroke-width: 1.35;
+}
+.solid .face-top {
+  fill: color-mix(in oklch, var(--node-fill) 78%, white);
+}
+.solid .face-left {
+  fill: color-mix(in oklch, var(--node-fill) 94%, var(--node-shade));
+}
+.solid .face-right {
+  fill: color-mix(in oklch, var(--node-fill) 74%, var(--node-shade));
+}
+.solid .ground-shadow {
+  fill: oklch(0.3 0.06 268);
+}
+/* Glints: a soft sheen along the top edge instead of cartoon highlights. */
+.solid .glint,
+.solid .glint path {
+  stroke: oklch(1 0 0 / 0.75);
+  stroke-width: 1.8;
+}
+.solid .glint circle,
+.solid .glint-dot {
+  fill: oklch(1 0 0 / 0.75);
+}
+/* Icon badges: crisp white discs with a soft drop, glyphs in the block's ink. */
+.kid-icon {
+  stroke-width: 1.25;
+}
+.kid-icon .sticker {
+  stroke: color-mix(in oklch, var(--node-ink) 55%, transparent);
+  stroke-width: 0.9;
+}
+.kid-icon .sticker-shadow {
+  fill: oklch(0.25 0.05 268);
+  opacity: 0.22;
+}
+.kid-icon .g-line {
+  stroke-width: 2.1;
+}
+.zone-face {
+  fill: color-mix(in oklch, var(--node-fill) 14%, transparent);
+  stroke: color-mix(in oklch, var(--node-fill) 75%, var(--foreground));
+  stroke-width: 1.2;
+  stroke-dasharray: 7 5;
+}
+.zone-label {
+  fill: color-mix(in oklch, var(--node-fill) 45%, var(--foreground));
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+.node-label {
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  stroke-width: 5px;
+}
+.node-sublabel {
+  font-size: 10px;
+  font-weight: 500;
+  stroke-width: 4px;
+}
+.selection-ground {
+  fill: color-mix(in oklch, var(--primary) 10%, transparent);
+  stroke: var(--primary);
+  stroke-width: 1.4;
+  stroke-dasharray: 5 4;
+}
+.diagram-node > .solid {
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.3, 1.2);
+}
+.diagram-node:hover > .solid {
+  transform: translateY(-2px);
+}
+.connection-handle {
+  fill: var(--card);
+  stroke: var(--primary);
+  stroke-width: 1.6;
+}
+.connection-center {
+  fill: var(--primary);
+}
+
+/* ── Connectors ──────────────────────────────────────────────────────────────────────────── */
+.edge-line {
+  stroke: var(--edge-ink);
+}
+.edge-casing {
+  stroke: var(--background);
+}
+.edge-clean .edge-line {
+  stroke-width: 2.1;
+}
+.edge-clean .edge-casing {
+  stroke-width: 6.5;
+}
+.diagram-edge:hover .edge-casing {
+  stroke: color-mix(in oklch, var(--primary) 16%, var(--background));
+}
+.edge-selected .edge-casing,
+.edge-clean.edge-selected .edge-casing {
+  stroke: color-mix(in oklch, var(--primary) 22%, var(--background));
+  stroke-width: 9;
+}
+.edge-selected .edge-line,
+.edge-clean.edge-selected .edge-line {
+  stroke: var(--primary);
+  stroke-width: 2.4;
+}
+.edge-head path {
+  stroke: var(--edge-ink);
+}
+.edge-head .edge-head-halo {
+  stroke: var(--background);
+}
+.edge-head .edge-head-solid {
+  fill: var(--edge-ink);
+  stroke: var(--background);
+  stroke-width: 1.2;
+}
+.edge-head-selected .edge-head-solid,
+.edge-head-selected path {
+  fill: var(--primary);
+  stroke: var(--background);
+}
+.edge-head-selected .edge-head-pass-1,
+.edge-head-selected .edge-head-pass-2 {
+  fill: none;
+  stroke: var(--primary);
+}
+/* Tags: white pills with a hairline border and a soft lift; numbers in the accent colour. */
+.edge-chip {
+  fill: var(--card);
+  stroke: color-mix(in oklch, var(--edge-ink) 28%, var(--card));
+  stroke-width: 1;
+}
+.edge-tag-shadow {
+  fill: oklch(0.25 0.05 268);
+  opacity: 0.09;
+}
+.edge-label {
+  fill: oklch(0.3 0.025 265);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+.edge-step {
+  fill: var(--primary);
+  stroke: var(--primary);
+  stroke-width: 1;
+}
+.edge-step-label {
+  fill: white;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.edge-tag:hover .edge-chip,
+.edge-tag-selected .edge-chip {
+  fill: color-mix(in oklch, var(--primary) 8%, var(--card));
+  stroke: color-mix(in oklch, var(--primary) 55%, var(--card));
+}
+.edge-tag-selected .edge-chip,
+.edge-tag-selected .edge-step {
+  stroke-width: 1.4;
+}
+.edge-chip.edge-chip-yes {
+  fill: oklch(0.95 0.05 155);
+  stroke: oklch(0.72 0.12 155);
+}
+.edge-chip.edge-chip-no {
+  fill: oklch(0.95 0.035 25);
+  stroke: oklch(0.72 0.12 25);
+}
+.guard-pip {
+  fill: var(--card);
+  stroke: var(--edge-ink);
+}
+.flow-dot {
+  stroke: white;
+  stroke-width: 1.5;
+}
+.flow-plain {
+  fill: var(--primary);
+}
+.flow-request {
+  fill: oklch(0.65 0.17 35);
+}
+.flow-response {
+  fill: oklch(0.66 0.15 160);
+}
+.flow-handshake {
+  fill: white;
+  stroke: var(--primary);
+}
+.flow-signal {
+  fill: oklch(0.78 0.15 80);
+}
+.segment-grip rect:last-child,
+.edge-end-dot {
+  fill: var(--card);
+  stroke: var(--primary);
+  stroke-width: 1.6;
+}
+.segment-grip:hover rect:last-child {
+  fill: var(--accent);
+}
+.edge-end-pinned .edge-end-dot {
+  fill: var(--primary);
+}
+.connecting-line {
+  stroke: var(--primary);
+  stroke-width: 1.8;
+}
+.marquee {
+  fill: color-mix(in oklch, var(--primary) 8%, transparent);
+  stroke: var(--primary);
+}
+.note-frame,
+.note-handle,
+.note-link-handle circle {
+  stroke: var(--primary);
+}
+.export-seg button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+/* A narrower top bar: the switches keep their icons, then shorten. */
+@media (max-width: 1280px) {
+  .workspace-switch button span {
+    display: none;
+  }
+  .workspace-switch button {
+    padding: 0 9px;
+  }
+}
+@media (max-width: 1080px) {
+  .topbar {
+    gap: 10px;
+  }
+  .export-button {
+    padding: 0 9px;
+  }
+}
+.export-formats button,
+.export-seg button {
+  border-radius: 8px;
+  font-weight: 500;
+  font-size: 12px;
+}
+.export-formats button {
+  border: 1px solid var(--border);
+  background: var(--card);
+}
+.export-formats button:hover {
+  border-color: color-mix(in oklch, var(--primary) 40%, var(--border));
+}
+.export-formats button[aria-checked="true"] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+}
+.export-seg {
+  padding: 3px;
+  gap: 2px;
+  border: 1px solid var(--border);
+}
+.export-seg button {
+  border: 0;
+  background: transparent;
+  color: var(--muted-foreground);
+}
+.export-seg button[aria-checked="true"] {
+  border: 0;
+  color: var(--foreground);
+}
+.export-field > span {
+  letter-spacing: 0.06em;
+}
+.export-check input {
+  accent-color: var(--primary);
 }

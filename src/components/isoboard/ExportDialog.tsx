@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { useDiagram } from "@/store/diagram";
 import {
   exportRegion,
+  jpegToPdf,
   rasterize,
   safeScale,
   snapshotCanvas,
@@ -13,11 +14,14 @@ import {
 import { download, fileName, serializeDiagram, EXT } from "@/lib/file-io";
 
 type Format = "png" | "jpeg" | "webp" | "svg" | "pdf" | "isoboard" | "json";
+type Backdrop = "canvas" | "white" | "none";
 interface Settings {
   format: Format;
   scale: number;
   area: "view" | "diagram";
-  background: boolean;
+  background: Backdrop;
+  grid: boolean;
+  title: boolean;
 }
 const FORMATS: { id: Format; label: string; hint: string }[] = [
   { id: "png", label: "PNG", hint: "Sharp image, transparency optional" },
@@ -42,24 +46,42 @@ const EXTENSION: Record<Format, string> = {
   isoboard: EXT,
   json: ".json",
 };
-const DEFAULTS: Settings = { format: "png", scale: 3, area: "view", background: true };
-const KEY = "isoboard-export";
+// The whole diagram, sharp, on its canvas colour, without the grid's noise: an image where
+// everything is visible and clear.
+const DEFAULTS: Settings = {
+  format: "png",
+  scale: 3,
+  area: "diagram",
+  background: "canvas",
+  grid: false,
+  title: false,
+};
+const KEY = "isoboard-export-v2";
 function loadSettings(): Settings {
   try {
-    return { ...DEFAULTS, ...(JSON.parse(localStorage.getItem(KEY) ?? "{}") as Partial<Settings>) };
+    const saved = JSON.parse(localStorage.getItem(KEY) ?? "{}") as Partial<Settings>;
+    const s = { ...DEFAULTS, ...saved };
+    return ["canvas", "white", "none"].includes(s.background) ? s : { ...s, background: "canvas" };
   } catch {
     return DEFAULTS;
   }
 }
+/** Formats the Excalidraw sheet can be exported to. */
+const SHEET_FORMATS = new Set<Format>(["png", "jpeg", "webp", "svg", "pdf", "isoboard"]);
+const WHITE = "#ffffff";
 const canvasEl = () => document.querySelector<SVGSVGElement>(".diagram-canvas");
 
-/** Export dialog: format, size (1×–4×), area (view or whole diagram) and background. */
+/** Export dialog: format, size (1×–4×), area, background, grid and a title header. On the
+ * Excalidraw sheet it exports the sheet (Excalidraw's own renderer) instead of the board. */
 export function ExportDialog({ onClose }: { onClose: () => void }) {
   const diagram = useDiagram((s) => s.diagram);
   const notify = useDiagram((s) => s.notify);
+  const sheet = useDiagram((s) => s.workspace === "excalidraw");
   const [settings, setSettings] = useState<Settings>(loadSettings);
   const [busy, setBusy] = useState(false);
-  const { format, scale, area, background } = settings;
+  const [sheetSize, setSheetSize] = useState<{ width: number; height: number } | null>(null);
+  const { scale, area, background, grid, title } = settings;
+  const format: Format = sheet && !SHEET_FORMATS.has(settings.format) ? "png" : settings.format;
   const raster = !!RASTER[format] || format === "pdf";
   const isImage = format !== "isoboard" && format !== "json";
   // JPEG and PDF have no transparency.
@@ -80,11 +102,19 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
     return () => window.removeEventListener("keydown", key);
   }, [onClose]);
 
+  useEffect(() => {
+    if (sheet) void import("./SketchBoard").then((m) => setSheetSize(m.sketchSize()));
+  }, [sheet]);
+
   // Output size preview.
   const svg = canvasEl();
-  const region = svg ? exportRegion(svg, area) : null;
-  const w = region ? Math.round(region.w * region.unit) : 0,
-    h = region ? Math.round(region.h * region.unit) : 0;
+  const region = sheet ? null : svg ? exportRegion(svg, area) : null;
+  const w = sheet ? (sheetSize?.width ?? 0) : region ? Math.round(region.w * region.unit) : 0,
+    h = sheet
+      ? (sheetSize?.height ?? 0)
+      : region
+        ? Math.round(region.h * region.unit) + (title ? 84 : 0)
+        : 0;
   const k = raster ? safeScale(w, h, scale) : 1;
   const size = !isImage
     ? "Editable diagram file"
@@ -94,19 +124,69 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
         ? `${Math.round(w * 0.75)} × ${Math.round(h * 0.75)} pt page`
         : `${Math.round(w * k)} × ${Math.round(h * k)} px`;
 
+  /** The sheet as an image (or one-page PDF), through Excalidraw's renderer. */
+  async function runSheet(name: string, copy: boolean) {
+    const { exportSketch } = await import("./SketchBoard");
+    const bg = background !== "none" || format === "jpeg" || format === "pdf";
+    if (copy) {
+      const { blob } = await exportSketch({ format: "png", scale, background: bg });
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+      return;
+    }
+    if (format === "pdf") {
+      const { blob, width, height } = await exportSketch({
+        format: "jpeg",
+        scale,
+        background: true,
+      });
+      const jpeg = new Uint8Array(await blob.arrayBuffer());
+      const k = sheetSize ? width / sheetSize.width : scale;
+      download(
+        jpegToPdf(jpeg, width, height, (width / k) * 0.75, (height / k) * 0.75),
+        name,
+        "application/pdf",
+      );
+      return;
+    }
+    const f = format as "png" | "jpeg" | "webp" | "svg";
+    const { blob } = await exportSketch({ format: f, scale, background: bg });
+    download(blob, name, blob.type);
+  }
+
   async function run(copy = false) {
     const canvas = canvasEl();
-    if (!canvas || busy) return;
+    if ((!canvas && !sheet) || busy) return;
     setBusy(true);
     const name = fileName(diagram.name, EXTENSION[format]);
     try {
       if (format === "isoboard") download(serializeDiagram(diagram), name, "application/json");
+      else if (sheet) {
+        await runSheet(name, copy);
+        if (copy) {
+          notify("Image copied to the clipboard");
+          onClose();
+          return;
+        }
+      } else if (!canvas) return;
       else if (format === "json")
         download(JSON.stringify(diagram, null, 2), name, "application/json");
       else {
+        const backdrop = background === "none" && !canBeTransparent ? "canvas" : background;
+        const blocks = diagram.nodes.filter((n) => n.type !== "zone").length;
         const snap = await snapshotCanvas(canvas, {
           area,
-          background: canBeTransparent ? background : true,
+          background: backdrop === "none" ? false : backdrop === "white" ? WHITE : true,
+          grid,
+          title: title
+            ? {
+                text: diagram.name,
+                subtitle: [
+                  `${blocks} block${blocks === 1 ? "" : "s"}`,
+                  `${diagram.edges.length} connector${diagram.edges.length === 1 ? "" : "s"}`,
+                  new Date().toLocaleDateString(undefined, { dateStyle: "medium" }),
+                ].join("  ·  "),
+              }
+            : null,
         });
         if (copy) {
           const { blob } = await rasterize(snap, scale, "image/png");
@@ -122,11 +202,13 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
       }
       notify(`Exported ${name}`);
       onClose();
-    } catch {
+    } catch (err) {
       notify(
         copy
           ? "Copying images isn't allowed here — try Download."
-          : "Export failed — please try again.",
+          : err instanceof Error && /empty/.test(err.message)
+            ? err.message
+            : "Export failed — please try again.",
         true,
       );
     } finally {
@@ -144,7 +226,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="export-head">
-          <h2>Export</h2>
+          <h2>{sheet ? "Export the sheet" : "Export"}</h2>
           <Button variant="ghost" size="icon" aria-label="Close" onClick={onClose}>
             <X />
           </Button>
@@ -152,7 +234,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
         <div className="export-field">
           <span>Format</span>
           <div className="export-formats" role="radiogroup" aria-label="Format">
-            {FORMATS.map((f) => (
+            {FORMATS.filter((f) => !sheet || SHEET_FORMATS.has(f.id)).map((f) => (
               <button
                 key={f.id}
                 role="radio"
@@ -168,26 +250,28 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
         </div>
         {isImage && (
           <>
-            <div className="export-field">
-              <span>Area</span>
-              <div className="export-seg" role="radiogroup" aria-label="Area">
-                {(
-                  [
-                    ["view", "Current view"],
-                    ["diagram", "Whole diagram"],
-                  ] as const
-                ).map(([id, label]) => (
-                  <button
-                    key={id}
-                    role="radio"
-                    aria-checked={area === id}
-                    onClick={() => set({ area: id })}
-                  >
-                    {label}
-                  </button>
-                ))}
+            {!sheet && (
+              <div className="export-field">
+                <span>Area</span>
+                <div className="export-seg" role="radiogroup" aria-label="Area">
+                  {(
+                    [
+                      ["view", "Current view"],
+                      ["diagram", "Whole diagram"],
+                    ] as const
+                  ).map(([id, label]) => (
+                    <button
+                      key={id}
+                      role="radio"
+                      aria-checked={area === id}
+                      onClick={() => set({ area: id })}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
             {raster && (
               <div className="export-field">
                 <span>Size</span>
@@ -205,16 +289,56 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
                 </div>
               </div>
             )}
-            <label className={`export-check ${canBeTransparent ? "" : "disabled"}`}>
-              <input
-                type="checkbox"
-                checked={canBeTransparent ? background : true}
-                disabled={!canBeTransparent}
-                onChange={(e) => set({ background: e.target.checked })}
-              />
-              Paper background & grid
-              {!canBeTransparent && <small>always on for {format.toUpperCase()}</small>}
-            </label>
+            <div className="export-field">
+              <span>Background</span>
+              <div className="export-seg" role="radiogroup" aria-label="Background">
+                {(
+                  [
+                    ["canvas", "Canvas"],
+                    ["white", "White"],
+                    ["none", "Transparent"],
+                  ] as const
+                ).map(([id, label]) => (
+                  <button
+                    key={id}
+                    role="radio"
+                    aria-checked={background === id}
+                    disabled={id === "none" && !canBeTransparent}
+                    title={
+                      id === "none" && !canBeTransparent
+                        ? `${format.toUpperCase()} has no transparency`
+                        : undefined
+                    }
+                    onClick={() => set({ background: id })}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {!sheet && (
+              <>
+                <label className={`export-check ${background === "none" ? "disabled" : ""}`}>
+                  <input
+                    type="checkbox"
+                    checked={grid && background !== "none"}
+                    disabled={background === "none"}
+                    onChange={(e) => set({ grid: e.target.checked })}
+                  />
+                  Isometric grid
+                  <small>off gives the cleanest picture</small>
+                </label>
+                <label className="export-check">
+                  <input
+                    type="checkbox"
+                    checked={title}
+                    onChange={(e) => set({ title: e.target.checked })}
+                  />
+                  Title header
+                  <small>the diagram's name and a summary line on top</small>
+                </label>
+              </>
+            )}
           </>
         )}
         <div className="export-foot">

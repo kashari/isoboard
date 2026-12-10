@@ -88,6 +88,15 @@ const schema = z.object({
     ),
   steps: z.boolean().optional().catch(undefined),
   lines: z.enum(LINE_STYLES).optional().catch(undefined),
+  // The Excalidraw sheet is Excalidraw's own JSON: kept as-is, dropped if it isn't a scene.
+  sketch: z
+    .object({
+      elements: z.array(z.unknown()),
+      files: z.record(z.unknown()).optional(),
+      background: z.string().optional(),
+    })
+    .optional()
+    .catch(undefined),
   // A broken note is skipped rather than failing the file.
   notes: z
     .array(z.unknown())

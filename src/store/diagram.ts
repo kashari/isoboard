@@ -2,7 +2,17 @@ import { create } from "zustand";
 import { defaultEdge } from "@/lib/logic";
 import { shiftRoute } from "@/lib/routing";
 import { migrateTags, noteRect, placeNote } from "@/lib/notes";
-import type { Diagram, Node, Edge, Note, Viewport, Mode, LineStyle } from "@/types/diagram";
+import type {
+  Diagram,
+  Node,
+  Edge,
+  Note,
+  Viewport,
+  Mode,
+  LineStyle,
+  SketchScene,
+  Workspace,
+} from "@/types/diagram";
 interface State {
   diagram: Diagram;
   projects: Diagram[];
@@ -23,6 +33,11 @@ interface State {
   saved: boolean;
   mode: Mode;
   setMode: (mode: Mode) => void;
+  /** The isometric board or the Excalidraw sheet (remembered per browser). */
+  workspace: Workspace;
+  setWorkspace: (workspace: Workspace) => void;
+  /** Stores the Excalidraw scene. Excalidraw keeps its own undo history, so this skips ours. */
+  setSketch: (sketch: SketchScene) => void;
   commit: (fn: (d: Diagram) => Diagram) => void;
   select: (ids: string[], edge?: string | null) => void;
   selectNote: (id: string | null) => void;
@@ -111,6 +126,16 @@ export const useDiagram = create<State>((set, get) => ({
       /* storage unavailable */
     }
   },
+  workspace: "isoboard",
+  setWorkspace: (workspace) => {
+    set({ workspace, presentation: null });
+    try {
+      localStorage.setItem("isoboard-workspace", workspace);
+    } catch {
+      /* storage unavailable */
+    }
+  },
+  setSketch: (sketch) => set((s) => ({ diagram: { ...s.diagram, sketch }, saved: false })),
   commit: (fn) =>
     set((s) => ({
       diagram: fn(s.diagram),
@@ -177,7 +202,7 @@ export const useDiagram = create<State>((set, get) => ({
     }),
   toggleSteps: () => get().commit((d) => ({ ...d, steps: !d.steps })),
   setLines: (lines) =>
-    get().commit(({ lines: _old, ...d }) => (lines === "clean" ? { ...d, lines } : d)),
+    get().commit(({ lines: _old, ...d }) => (lines === "sketch" ? { ...d, lines } : d)),
   remove: () => {
     const { selection, selectedEdge, selectedNote } = get();
     get().commit((d) => ({
@@ -244,10 +269,12 @@ export const useDiagram = create<State>((set, get) => ({
       const found = projects.find((d) => d.id === current) ?? projects[0];
       const diagram = found ? migrateTags(found, newId) : get().diagram;
       const mode = localStorage.getItem("isoboard-mode");
+      const workspace = localStorage.getItem("isoboard-workspace");
       set({
         projects,
         diagram,
         mode: mode === "flow" || mode === "state" ? mode : "architecture",
+        workspace: workspace === "excalidraw" ? "excalidraw" : "isoboard",
       });
     } catch {
       set({ projects: [] });
@@ -258,9 +285,15 @@ export const useDiagram = create<State>((set, get) => ({
     const next = projects.some((d) => d.id === diagram.id)
       ? projects.map((d) => (d.id === diagram.id ? diagram : d))
       : [...projects, diagram];
-    localStorage.setItem("isoboard-projects", JSON.stringify(next));
-    localStorage.setItem("isoboard-current", diagram.id);
-    localStorage.removeItem("isoboard-theme"); // dark mode was removed
+    try {
+      localStorage.setItem("isoboard-projects", JSON.stringify(next));
+      localStorage.setItem("isoboard-current", diagram.id);
+      localStorage.removeItem("isoboard-theme"); // dark mode was removed
+    } catch {
+      // Usually the storage quota: big pasted images on the Excalidraw sheet fill it fastest.
+      get().notify("Browser storage is full: save the project to your device (Ctrl S)", true);
+      return;
+    }
     set({ projects: next, saved: true });
   },
   open: (diagram) =>

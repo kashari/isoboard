@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Canvas } from "./Canvas";
 import { Palette } from "./Palette";
 import { Inspector } from "./Inspector";
@@ -14,6 +14,8 @@ import { PanelLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useDiagram, newId } from "@/store/diagram";
 import type { Node, Edge } from "@/types/diagram";
+// Excalidraw is large and browser-only: load it the first time the sheet opens.
+const SketchBoard = lazy(() => import("./SketchBoard"));
 export function Editor() {
   const [projects, setProjects] = useState(false);
   const [command, setCommand] = useState(false);
@@ -25,7 +27,8 @@ export function Editor() {
   const clipboard = useRef<{ nodes: Node[]; edges: Edge[] } | null>(null);
   const spaceStart = useRef(0);
   const togglePaletteRef = useRef(() => {});
-  const { diagram, selection, selectedEdge, selectedNote, presentation } = useDiagram();
+  const { diagram, selection, selectedEdge, selectedNote, presentation, workspace } = useDiagram();
+  const sketching = workspace === "excalidraw";
   const hasSelection = selection.length > 0 || selectedEdge !== null || selectedNote !== null;
   useEffect(() => {
     useDiagram.getState().hydrate();
@@ -78,6 +81,7 @@ export function Editor() {
   }, []);
   useEffect(() => {
     const keydown = (e: KeyboardEvent) => {
+      const sheet = useDiagram.getState().workspace === "excalidraw";
       // File shortcuts work everywhere, even while typing in a field.
       if ((e.ctrlKey || e.metaKey) && !e.altKey && !useDiagram.getState().presentation) {
         const k = e.key.toLowerCase();
@@ -86,7 +90,8 @@ export function Editor() {
           void saveDiagram(e.shiftKey);
           return;
         }
-        if (k === "o") {
+        // On the sheet Ctrl O is Excalidraw's own "open a drawing".
+        if (k === "o" && !sheet) {
           e.preventDefault();
           void openDiagram();
           return;
@@ -97,6 +102,8 @@ export function Editor() {
           return;
         }
       }
+      // Everything else on the Excalidraw sheet is Excalidraw's.
+      if (sheet) return;
       const target = e.target;
       if (
         target instanceof HTMLInputElement ||
@@ -206,7 +213,8 @@ export function Editor() {
       }
     };
     const keyup = (e: KeyboardEvent) => {
-      if (useDiagram.getState().presentation) return;
+      const s = useDiagram.getState();
+      if (s.presentation || s.workspace === "excalidraw") return;
       if (e.code === "Space" && spaceStart.current) {
         if (performance.now() - spaceStart.current < 250)
           useDiagram.setState((s) => ({ playing: !s.playing }));
@@ -221,7 +229,9 @@ export function Editor() {
     };
   }, []);
   return (
-    <div className={`isoboard-app ${presentation ? "is-presenting" : ""}`}>
+    <div
+      className={`isoboard-app ${presentation ? "is-presenting" : ""} ${sketching ? "is-sketching" : ""}`}
+    >
       <Topbar
         onProjects={() => {
           useDiagram.getState().save();
@@ -235,12 +245,15 @@ export function Editor() {
           !paletteOpen || focus ? "no-palette" : "",
           !hasSelection || focus ? "no-inspector" : "",
           focus ? "focus-mode" : "",
+          // The board stays mounted under the sheet, so "Insert isometric board" can snapshot it.
+          sketching ? "workspace-hidden" : "",
         ].join(" ")}
+        aria-hidden={sketching || undefined}
       >
         <Palette onHide={togglePalette} />
         {ready ? <Canvas /> : <main className="canvas-area" />}
         <Inspector />
-        {!paletteOpen && !focus && !presentation && (
+        {!paletteOpen && !focus && !presentation && !sketching && (
           <Button
             variant="outline"
             className="palette-reopen"
@@ -252,7 +265,12 @@ export function Editor() {
           </Button>
         )}
       </div>
-      {presentation && <Presenter />}
+      {ready && sketching && (
+        <Suspense fallback={<div className="sketch-board sketch-loading">Opening the sheet…</div>}>
+          <SketchBoard />
+        </Suspense>
+      )}
+      {presentation && !sketching && <Presenter />}
       {exporting && <ExportDialog onClose={() => setExporting(false)} />}
       <Notice />
       {projects && <Projects onClose={() => setProjects(false)} />}{" "}
