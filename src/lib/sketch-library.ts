@@ -882,7 +882,7 @@ export function toSkeletons(s: LibraryShape, groupId: string): Record<string, un
           type: "text",
           text: e.text,
           fontSize: e.fontSize ?? 20,
-          fontFamily: 5,
+          fontFamily: 1, // Virgil, the classic Excalidraw hand
           textAlign: e.align ?? "left",
           backgroundColor: "transparent",
         };

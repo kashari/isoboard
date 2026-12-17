@@ -2972,8 +2972,11 @@ kbd {
   font-size: 13px;
 }
 .sketch-board .excalidraw {
+  /* Excalidraw keeps its own look and fonts (Assistant in the UI, the hand fonts on the sheet);
+     only the accent follows Isoboard. */
   --color-primary: oklch(0.55 0.2 268);
-  --ui-font: var(--font-sans);
+  font-feature-settings: normal;
+  letter-spacing: normal;
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════════════════════
@@ -3041,8 +3044,7 @@ kbd {
 .topbar {
   gap: 18px;
   padding: 0 14px 0 16px;
-  background: color-mix(in oklch, var(--card) 88%, transparent);
-  backdrop-filter: saturate(1.6) blur(12px);
+  background: var(--card);
   border-bottom: 1px solid var(--border);
 }
 .brand {
@@ -3403,8 +3405,8 @@ kbd {
 
 /* Dialogs, toasts, overlays */
 .modal-shade {
-  background: oklch(0.2 0.03 265 / 0.28);
-  backdrop-filter: blur(3px);
+  /* No backdrop blur: blurring the whole board behind a dialog is slow to paint. */
+  background: oklch(0.2 0.03 265 / 0.32);
 }
 .command-modal,
 .export-dialog {

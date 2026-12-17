@@ -2,7 +2,7 @@ import type { Node, NodeType } from "@/types/diagram";
 import { FaceIcon, UserFigure } from "./KidIcon";
 import { extraSolids, Glint } from "./ExtraSolids";
 export { NodeIcon } from "./KidIcon";
-/** Id of the blur filter the canvas defines for cast shadows. */
+/** Id of the blur filter the canvas defines; exports apply it to cast shadows (live ones stay crisp: cheaper to paint). */
 export const SOFT_SHADOW = "iso-soft-shadow";
 export interface SolidProps {
   node: Node;
@@ -43,12 +43,7 @@ export function NodeSolid({ node, preview = false }: SolidProps) {
   return (
     <g className={`solid color-${color}`}>
       {type !== "zone" && type !== "note" && type !== "file" && (
-        <path
-          className="ground-shadow"
-          d="M 10 -12 L 60 13 L 10 38 L -40 13 Z"
-          // Soft edge from the canvas's <defs> (palette previews have no canvas around them).
-          filter={preview ? undefined : `url(#${SOFT_SHADOW})`}
-        />
+        <path className="ground-shadow" d="M 10 -12 L 60 13 L 10 38 L -40 13 Z" />
       )}
       <g>
         {extraSolids[type] ? (

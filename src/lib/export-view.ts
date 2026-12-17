@@ -7,6 +7,8 @@
  * element's *computed* style is baked into plain SVG presentation attributes with sRGB colours,
  * the paper background is added, and the UI font is embedded as data URLs.
  */
+import { SOFT_SHADOW } from "@/nodes/NodeSolid";
+
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 /** Interaction-only parts of the canvas that should never appear in an export. */
@@ -218,7 +220,11 @@ export async function snapshotCanvas(
     if (getComputedStyle(el).display === "none" || el.matches(UI_ONLY))
       copy.setAttribute("data-drop", "");
     else if ((!background || !grid) && el.matches(".iso-grid")) copy.setAttribute("data-drop", "");
-    else bakeStyle(el, copy);
+    else {
+      bakeStyle(el, copy);
+      // Live shadows stay hard-edged (a blur on every block repaints slowly); exports soften them.
+      if (el.matches(".ground-shadow")) copy.setAttribute("filter", `url(#${SOFT_SHADOW})`);
+    }
   });
   clone.querySelectorAll("[data-drop]").forEach((el) => el.remove());
 

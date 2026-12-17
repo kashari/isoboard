@@ -94,6 +94,19 @@ function dropEmptyNote(s: { selectedNote: string | null; diagram: Diagram }, nex
   if (!note || note.text.trim()) return {};
   return { diagram: { ...s.diagram, notes: s.diagram.notes!.filter((n) => n.id !== id) } };
 }
+// Diagrams are immutable, so each one is turned into JSON once: an autosave only pays for the
+// project that changed, not for every project (and every pasted sheet image) on each edit.
+const jsonCache = new WeakMap<Diagram, string>();
+function serializeProjects(projects: Diagram[]) {
+  return `[${projects
+    .map((d) => {
+      let json = jsonCache.get(d);
+      if (json === undefined) jsonCache.set(d, (json = JSON.stringify(d)));
+      return json;
+    })
+    .join(",")}]`;
+}
+
 export const useDiagram = create<State>((set, get) => ({
   diagram: emptyDiagram(),
   projects: [],
@@ -286,7 +299,7 @@ export const useDiagram = create<State>((set, get) => ({
       ? projects.map((d) => (d.id === diagram.id ? diagram : d))
       : [...projects, diagram];
     try {
-      localStorage.setItem("isoboard-projects", JSON.stringify(next));
+      localStorage.setItem("isoboard-projects", serializeProjects(next));
       localStorage.setItem("isoboard-current", diagram.id);
       localStorage.removeItem("isoboard-theme"); // dark mode was removed
     } catch {
@@ -310,7 +323,7 @@ export const useDiagram = create<State>((set, get) => ({
   deleteProject: (id) => {
     const next = get().projects.filter((d) => d.id !== id);
     set({ projects: next });
-    localStorage.setItem("isoboard-projects", JSON.stringify(next));
+    localStorage.setItem("isoboard-projects", serializeProjects(next));
     if (get().diagram.id === id) {
       if (next[0]) get().open(next[0]);
       else get().newProject();
@@ -324,6 +337,6 @@ export const useDiagram = create<State>((set, get) => ({
   renameProject: (id, name) => {
     set((s) => ({ projects: s.projects.map((d) => (d.id === id ? { ...d, name } : d)) }));
     if (get().diagram.id === id) get().commit((d) => ({ ...d, name }));
-    localStorage.setItem("isoboard-projects", JSON.stringify(get().projects));
+    localStorage.setItem("isoboard-projects", serializeProjects(get().projects));
   },
 }));

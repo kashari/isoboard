@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { select } from "d3-selection";
 import { zoom, zoomIdentity, zoomTransform, type ZoomBehavior } from "d3-zoom";
 import {
@@ -16,6 +16,7 @@ import {
   PenLine,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useShallow } from "zustand/react/shallow";
 import { useDiagram, newId } from "@/store/diagram";
 import { registry } from "@/nodes/registry";
 import { GlyphAt } from "@/nodes/KidIcon";
@@ -127,7 +128,25 @@ export function Canvas() {
     mode,
     presentation,
     selectedNote,
-  } = useDiagram();
+    workspace,
+  } = useDiagram(
+    // Only what the board reads: notices, saves and the undo stack don't redraw it.
+    useShallow((s) => ({
+      diagram: s.diagram,
+      selection: s.selection,
+      selectedEdge: s.selectedEdge,
+      playing: s.playing,
+      select: s.select,
+      commit: s.commit,
+      addNode: s.addNode,
+      addEdge: s.addEdge,
+      setViewport: s.setViewport,
+      mode: s.mode,
+      presentation: s.presentation,
+      selectedNote: s.selectedNote,
+      workspace: s.workspace,
+    })),
+  );
   const presenting = presentation !== null;
   const svgRef = useRef<SVGSVGElement>(null);
   const gridRef = useRef<SVGPathElement>(null);
@@ -172,8 +191,10 @@ export function Canvas() {
     storeViewport.current = diagram.viewport;
     viewport.current = diagram.viewport;
   }
+  const lastView = useRef(-Infinity);
   const applyView = useCallback((v: { x: number; y: number; zoom: number }) => {
     viewport.current = v;
+    lastView.current = performance.now();
     sceneRef.current?.setAttribute("transform", transformAttr(v));
     gridRef.current?.setAttribute("stroke-width", gridWidth(v.zoom));
   }, []);
@@ -288,26 +309,6 @@ export function Canvas() {
       window.removeEventListener("keyup", up);
     };
   }, []);
-  const animateDots = playing || presenting;
-  useEffect(() => {
-    if (!animateDots || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let frame = 0;
-    const animate = (t: number) => {
-      flowRef.current
-        ?.querySelectorAll<SVGCircleElement>("circle[data-path]")
-        .forEach((circle, index) => {
-          const path = svgRef.current?.querySelector<SVGPathElement>(`#${circle.dataset["path"]}`);
-          if (!path) return;
-          const length = path.getTotalLength();
-          const p = path.getPointAtLength((t * 0.07 + index * 47) % Math.max(length, 1));
-          circle.setAttribute("cx", String(p.x));
-          circle.setAttribute("cy", String(p.y));
-        });
-      frame = requestAnimationFrame(animate);
-    };
-    frame = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(frame);
-  }, [animateDots, diagram.edges, diagram.nodes]);
   function coordinates(clientX: number, clientY: number) {
     const rect = svgRef.current?.getBoundingClientRect();
     if (!rect) return { x: 0, y: 0 };
@@ -566,9 +567,11 @@ export function Canvas() {
     const { bend: _bend, route: _route, ...rest } = edge.data;
     useDiagram.getState().updateEdge(id, { data: rest });
   }
-  const nodes = moving
-    ? diagram.nodes.map((n) => moving.find((m) => m.id === n.id) ?? n)
-    : diagram.nodes;
+  const nodes = useMemo(
+    () =>
+      moving ? diagram.nodes.map((n) => moving.find((m) => m.id === n.id) ?? n) : diagram.nodes,
+    [moving, diagram.nodes],
+  );
 
   // ── Presentation: which connector is on stage, what is dimmed, where the camera goes ──
   // A step is one connector, or all of a condition's branches together.
@@ -598,14 +601,60 @@ export function Canvas() {
           ? "pres-seen"
           : "pres-dim";
 
-  const draftEdges = endDrag
-    ? diagram.edges.map((x) => (x.id === endDrag.id ? withEnd(x, endDrag) : x))
-    : diagram.edges;
-  const layouts = layoutEdges(nodes, draftEdges, {
-    steps: !!diagram.steps || presenting,
-    lines: lineStyle(diagram),
-    override: segDrag && { id: segDrag.id, route: segDrag.route },
-  }).filter((l) => !presenting || shown.has(l.edge.id));
+  const draftEdges = useMemo(
+    () =>
+      endDrag
+        ? diagram.edges.map((x) => (x.id === endDrag.id ? withEnd(x, endDrag) : x))
+        : diagram.edges,
+    [endDrag, diagram.edges],
+  );
+  const showSteps = !!diagram.steps || presenting;
+  const lines = lineStyle(diagram);
+  // Laying out every connector takes milliseconds: only redo it when something it reads changed.
+  const allLayouts = useMemo(
+    () =>
+      layoutEdges(nodes, draftEdges, {
+        steps: showSteps,
+        lines,
+        override: segDrag && { id: segDrag.id, route: segDrag.route },
+      }),
+    [nodes, draftEdges, showSteps, lines, segDrag],
+  );
+  const layouts = useMemo(
+    () => (presenting ? allLayouts.filter((l) => shown.has(l.edge.id)) : allLayouts),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [allLayouts, presenting, step],
+  );
+  // Dots stop while the board is hidden under the sheet: no point repainting what nobody sees.
+  const animateDots = (playing || presenting) && workspace === "isoboard";
+  useEffect(() => {
+    if (!animateDots || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Look the tracks up (and measure them) once per layout, not on every frame.
+    const tracks = [
+      ...(flowRef.current?.querySelectorAll<SVGCircleElement>("circle[data-path]") ?? []),
+    ].flatMap((circle) => {
+      const path = svgRef.current?.querySelector<SVGPathElement>(`#${circle.dataset["path"]}`);
+      // (jsdom has no geometry: tests skip the dots.)
+      return path?.getTotalLength
+        ? [{ circle, path, length: Math.max(path.getTotalLength(), 1) }]
+        : [];
+    });
+    if (!tracks.length) return;
+    let frame = 0;
+    const animate = (t: number) => {
+      frame = requestAnimationFrame(animate);
+      // Hold the dots while the view moves: each frame then only repaints the pan or zoom.
+      if (t - lastView.current < 120) return;
+      tracks.forEach(({ circle, path, length }, index) => {
+        const p = path.getPointAtLength((t * 0.07 + index * 47) % length);
+        circle.setAttribute("cx", p.x.toFixed(1));
+        circle.setAttribute("cy", p.y.toFixed(1));
+      });
+    };
+    frame = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(frame);
+    // `layouts` changes whenever the connector paths (or the dots on stage) do.
+  }, [animateDots, layouts]);
   const edgeState = (id: string) =>
     !presenting || full || !current ? "" : onStage.has(id) ? "pres-current" : "pres-past";
 

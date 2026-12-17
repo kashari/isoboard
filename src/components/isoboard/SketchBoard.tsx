@@ -33,6 +33,18 @@ import { LIBRARY, LIBRARY_GROUPS, toSkeletons } from "@/lib/sketch-library";
 import { rasterize, snapshotCanvas } from "@/lib/export-view";
 import type { SketchScene } from "@/types/diagram";
 
+// Excalidraw's hand-drawn fonts are served with the app (public/excalidraw/fonts) instead of
+// coming from a CDN, so text shows in the real font straight away, offline too. Anything not
+// copied there (the large CJK set) still falls back to the CDN.
+if (typeof window !== "undefined") {
+  (window as { EXCALIDRAW_ASSET_PATH?: string[] }).EXCALIDRAW_ASSET_PATH = [
+    new URL(`${import.meta.env.BASE_URL}excalidraw/`, window.location.href).href,
+  ];
+}
+
+/** Virgil: the original Excalidraw hand-writing. */
+const HAND_FONT = 1;
+
 /** The sheet on screen, for the export dialog and the menu actions. */
 let api: ExcalidrawImperativeAPI | null = null;
 
@@ -215,7 +227,7 @@ export default function SketchBoard() {
       scrollToContent: true,
       appState: {
         viewBackgroundColor: sketch?.background ?? BACKGROUND,
-        currentItemFontFamily: 5,
+        currentItemFontFamily: HAND_FONT,
         currentItemRoughness: 1,
         // A new sheet opens with the shapes on show.
         ...(empty ? { openSidebar: { name: "default", tab: "library" } } : {}),

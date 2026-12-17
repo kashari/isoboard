@@ -12,6 +12,7 @@ import { Notice } from "./Notice";
 import { saveDiagram, openDiagram, openFromLink } from "./file-actions";
 import { PanelLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useShallow } from "zustand/react/shallow";
 import { useDiagram, newId } from "@/store/diagram";
 import type { Node, Edge } from "@/types/diagram";
 // Excalidraw is large and browser-only: load it the first time the sheet opens.
@@ -27,7 +28,17 @@ export function Editor() {
   const clipboard = useRef<{ nodes: Node[]; edges: Edge[] } | null>(null);
   const spaceStart = useRef(0);
   const togglePaletteRef = useRef(() => {});
-  const { diagram, selection, selectedEdge, selectedNote, presentation, workspace } = useDiagram();
+  // Only what this component draws: subscribing to the whole store re-rendered the board
+  // (Canvas is a child) on every notice, save and sheet edit.
+  const { selection, selectedEdge, selectedNote, presentation, workspace } = useDiagram(
+    useShallow((s) => ({
+      selection: s.selection,
+      selectedEdge: s.selectedEdge,
+      selectedNote: s.selectedNote,
+      presentation: s.presentation,
+      workspace: s.workspace,
+    })),
+  );
   const sketching = workspace === "excalidraw";
   const hasSelection = selection.length > 0 || selectedEdge !== null || selectedNote !== null;
   useEffect(() => {
@@ -56,9 +67,20 @@ export function Editor() {
     });
   useEffect(() => {
     if (!ready) return;
-    const timer = setTimeout(() => useDiagram.getState().save(), 500);
-    return () => clearTimeout(timer);
-  }, [diagram, ready]);
+    // Autosave a moment after edits settle; sheet scenes (images included) wait a little longer.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const unsubscribe = useDiagram.subscribe((s, prev) => {
+      if (s.diagram === prev.diagram) return;
+      clearTimeout(timer);
+      const sheetOnly =
+        s.diagram.sketch !== prev.diagram.sketch && s.diagram.nodes === prev.diagram.nodes;
+      timer = setTimeout(() => useDiagram.getState().save(), sheetOnly ? 1500 : 500);
+    });
+    return () => {
+      unsubscribe();
+      clearTimeout(timer);
+    };
+  }, [ready]);
   useEffect(() => {
     // A file dropped anywhere (palette, inspector, top bar) opens instead of the browser
     // navigating away to it; the canvas handles its own drops first.
